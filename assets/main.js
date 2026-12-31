@@ -21,42 +21,45 @@ document.addEventListener("DOMContentLoaded", () => {
   const emailTarget = window.SITE_CONFIG && window.SITE_CONFIG.contactEmail;
   document.querySelectorAll("[data-contact-email]").forEach(el => {
     if (emailTarget) {
-      el.textContent = emailTarget;
-      el.innerHTML = "";
       const a = document.createElement("a");
       a.href = `mailto:${emailTarget}`;
       a.textContent = emailTarget;
-      el.appendChild(a);
+      el.replaceChildren(a);
     }
   });
 
   const form = document.getElementById("contactForm");
   if (form) {
     const interest = document.getElementById("interest");
+    const status = document.getElementById("formStatus");
     const params = new URLSearchParams(window.location.search);
-    if (params.get("interest") === "ecommerce") interest.value = "E-Commerce Platform / Product Demo";
+
+    if (params.get("interest") === "ecommerce" && interest) {
+      interest.value = "E-Commerce Platform / Product Demo";
+    }
+
+    if (params.get("success") === "true" && status) {
+      status.textContent = "Thank you! Your enquiry has been submitted successfully. We'll get back to you soon.";
+      status.classList.remove("error");
+      form.reset();
+    }
 
     form.addEventListener("submit", event => {
-      event.preventDefault();
-      const status = document.getElementById("formStatus");
       if (!form.reportValidity()) {
-        status.textContent = "Please complete all required fields with valid information.";
-        status.classList.add("error");
+        event.preventDefault();
+        if (status) {
+          status.textContent = "Please complete all required fields with valid information.";
+          status.classList.add("error");
+        }
         return;
       }
-      if (!emailTarget) {
-        status.textContent = "The enquiry form is ready, but the recipient email is not configured. Add your business email in assets/config.js, then try again.";
-        status.classList.add("error");
-        return;
+
+      // Allow the browser to submit the form normally to Netlify Forms.
+      // Netlify processes the submission after the site has been deployed.
+      if (status) {
+        status.classList.remove("error");
+        status.textContent = "Sending your enquiry securely...";
       }
-      const data = new FormData(form);
-      const subject = encodeURIComponent(`Website enquiry: ${data.get("interest")}`);
-      const body = encodeURIComponent(
-        `Name: ${data.get("name")}\nEmail: ${data.get("email")}\nCompany: ${data.get("company") || "Not provided"}\nPhone: ${data.get("phone") || "Not provided"}\nInterest: ${data.get("interest")}\n\nMessage:\n${data.get("message")}`
-      );
-      status.classList.remove("error");
-      status.textContent = "Opening your email application with the enquiry details...";
-      window.location.href = `mailto:${emailTarget}?subject=${subject}&body=${body}`;
     });
   }
 });
