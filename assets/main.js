@@ -38,12 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
       interest.value = "E-Commerce Platform / Product Demo";
     }
 
-    if (params.get("success") === "true" && status) {
-      status.textContent = "Thank you! Your enquiry has been submitted successfully. We'll get back to you soon.";
-      status.classList.remove("error");
-      form.reset();
-    }
-
     form.addEventListener("submit", event => {
       if (!form.reportValidity()) {
         event.preventDefault();
